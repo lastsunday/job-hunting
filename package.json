@@ -131,7 +131,7 @@
     "buffer": "6.0.3",
     "core-js": "3.49.0",
     "crc-32": "1.2.2",
-    "cron-parser": "^5.5.0",
+    "cron-parser": "^5.10.1",
     "cross-env": "10.1.0",
     "crypto-js": "4.2.0",
     "dayjs": "1.11.20",
