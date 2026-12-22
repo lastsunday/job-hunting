@@ -157,7 +157,7 @@
     "react-i18next": "17.0.8",
     "react-router": "8.0.1",
     "react-router-dom": "7.15.1",
-    "semver": "7.8.1",
+    "semver": "7.8.6",
     "sha.js": "2.4.12",
     "single-file-core": "1.5.84",
     "swiper": "12.1.4",
