@@ -9,6 +9,7 @@ import dayjs from "dayjs";
 import { convertRows, getDb } from "../database";
 import { _addOrUpdateConfig, _getConfigByKey } from "./configService";
 import { _fillSearchResultExtraInfo } from "./jobService";
+import { getRegionTerms, getRegionWhereSql } from "./regionFilter";
 import { genDatetimeConditionSql, genLikeSql, genNotLikeSql, genValueConditionSql, handleAndReturnWhereSql } from "./sqlUtil";
 
 const KEY_JOB_FAVIOUS_SETTING = "KEY_JOB_FAVIOUS_SETTING";
@@ -26,7 +27,7 @@ export const AssistantService = {
         try {
             let result = new SearchJobDTO();
             let sqlQuery = "";
-            const regions = param.region?.trim().split(/\s+/).filter(Boolean) ?? [];
+            const regions = getRegionTerms(param.region);
             let whereCondition = genJobSearchWhereConditionSql(param, regions);
             let orderBy = "";
             if (param.orderByColumn != null && param.orderBy != null) {
@@ -106,9 +107,7 @@ export const AssistantService = {
  */
 function genJobSearchWhereConditionSql(param, regions) {
     let whereCondition = "";
-    regions.forEach((_, index) => {
-        whereCondition += ` AND strpos(concat_ws(' ', t1.job_location_name, t1.job_address), $${index + 1}) > 0`;
-    });
+    whereCondition += getRegionWhereSql(regions);
     whereCondition += genLikeSql(param.nameKeywordList, "job_name");
     whereCondition += genNotLikeSql(param.nameDislikeKeywordList, "job_name");
     whereCondition += genValueConditionSql(param.salary, "job_salary_max", ">=")
