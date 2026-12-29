@@ -3,6 +3,7 @@ import type { JobData } from '../../data/JobData';
 import { formatSalary } from '../../components/salary';
 import { useJob } from '../../hooks/job';
 import dayjs from 'dayjs';
+import { PLATFORM_LIEPIN } from '@/common';
 
 export const comparisonLimit = 4;
 const { platformFormat } = useJob();
@@ -10,8 +11,8 @@ const { platformFormat } = useJob();
 export const comparisonFields = {
   公司: (job: JobData) => job.company.name,
   招聘平台: (job: JobData) => job.platform && platformFormat(job.platform),
-  发布时间: (job: JobData) => job.publishDatetime && dayjs(job.publishDatetime).isValid()
-    ? dayjs(job.publishDatetime).format('YYYY-MM-DD')
+  职位日期: (job: JobData) => job.publishDatetime && dayjs(job.publishDatetime).isValid()
+    ? `${job.platform === PLATFORM_LIEPIN ? '最近刷新' : '发布'}：${dayjs(job.publishDatetime).format('YYYY-MM-DD')}`
     : null,
   月薪: (job: JobData) => formatSalary(job).monthly,
   预估年薪: (job: JobData) => formatSalary(job).annual,
