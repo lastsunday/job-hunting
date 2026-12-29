@@ -11,9 +11,12 @@ import JobSnapshotHistory from '@/entrypoints/components/JobSnapshotHistory';
 import { CompanyComment } from '@/common/data/domain/companyComment';
 import { SearchOutlined } from '@ant-design/icons';
 import {
+  Button,
+  Checkbox,
   Empty,
   Flex,
   FloatButton,
+  Input,
   Modal,
   Pagination,
   Spin,
@@ -30,6 +33,8 @@ import { JobData } from '../../data/JobData';
 import { Page, useAnalysis } from '../../hooks/analysis';
 import { useJob } from '../../hooks/job';
 import FavoriteJobSettingView from './FavoriteJobSettingView';
+import JobComparison, { comparisonLimit } from './JobComparison';
+import { formatSalary } from '../../components/salary';
 import './FavoriteJobView.css';
 import styles from './FavoriteJobView.module.css';
 import useJobSnapshotStore from '../../store/JobSnapshotStore';
@@ -39,9 +44,37 @@ import { JobTagEditData } from '../../data/JobTagEditData';
 import { CompanyTagEditData } from '../../data/CompanyTagEditData';
 const { queryAnalysisConfig } = useAnalysis();
 
-const { convertToJobDataList, convertToJobData } = useJob();
+const { convertToJobDataList } = useJob();
 
 const FavoriteJobView: React.FC = () => {
+  const [selectedJobs, setSelectedJobs] = useState<JobData[]>([]);
+  const [comparisonOpen, setComparisonOpen] = useState(false);
+
+  const removeJob = (id: string) => {
+    setSelectedJobs((jobs) => jobs.filter((job) => job.id !== id));
+  };
+
+  const renderComparison = (item: JobData) => {
+    const checked = selectedJobs.some((job) => job.id === item.id);
+    return (
+      <Flex justify="space-between" align="center" wrap onClick={(event) => event.stopPropagation()}>
+        <Checkbox
+          checked={checked}
+          disabled={!checked && selectedJobs.length >= comparisonLimit}
+          onChange={(event) => {
+            if (event.target.checked) {
+              setSelectedJobs((jobs) => [...jobs, item]);
+            } else {
+              removeJob(item.id);
+            }
+          }}
+        >
+          加入对比
+        </Checkbox>
+        <span>{formatSalary(item).annual}</span>
+      </Flex>
+    );
+  };
   const [data, setData] = useState([]);
   const [dataRefresh, setDataRefresh] = useState(true);
   const [total, setTotal] = useState(0);
@@ -53,6 +86,7 @@ const FavoriteJobView: React.FC = () => {
     useState<FavoriteJobSettingData>();
 
   const [page, setPage] = useState(1);
+  const [region, setRegion] = useState('');
   const [pageSize, setPageSize] = useState(20);
   const [loading, setLoading] = React.useState<boolean>(false);
   const [whitelist, setWhitelist] = useState([]);
@@ -96,6 +130,7 @@ const FavoriteJobView: React.FC = () => {
     searchParam.pageNum = page;
     searchParam.pageSize = pageSize;
     Object.assign(searchParam, favoriteJobSetting);
+    searchParam.region = region;
     if (searchParam.sortMode == 1) {
       searchParam.orderByColumn = `${toLine(
         'jobFirstPublishDatetime'
@@ -153,42 +188,48 @@ const FavoriteJobView: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
     setLoading(true);
     const search = async () => {
       try {
         const searchResult = await AssistantApi.assistantSearchFaviousJob(
           getSearchParam()
         );
-        const filter = data.filter(
-          (item) => item.longitude == null || item.latitude == null
-        );
-        if (filter != null && filter.length > 0) {
-          setInitLocateItem(convertToJobData(filter[0]));
-        } else {
-          setInitLocateItem(null);
-        }
+        if (cancelled) return;
+        const jobs = convertToJobDataList(searchResult.items);
+        setInitLocateItem(jobs.find(
+          (item) => item.longitude != null && item.latitude != null
+        ) ?? null);
+        setLocateJobItem(null);
         setTotal(parseInt(searchResult.total));
-        setData(convertToJobDataList(searchResult.items));
+        setData(jobs);
+        if (!jobs.length) {
+          setSnapshotItems([]);
+          setCompanyCommentItems([]);
+          return;
+        }
         if (jobSnapshotConfig.enable) {
           const result = await getSnapshotItemsByJobIds(
             searchResult.items.map((item) => item.jobId)
           );
+          if (cancelled) return;
           setSnapshotItems(result);
         }
         const companyCommentResult = await CompanyCommentApi.companyCommentSearch({
           companyId: searchResult.items.map(item => genIdByCompanyName(item.jobCompanyName))
         });
-        setCompanyCommentItems([...companyCommentResult.items]);
+        if (!cancelled) setCompanyCommentItems([...companyCommentResult.items]);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
     search();
-    return () => { };
+    return () => { cancelled = true; };
   }, [
     //这里的值改变时，会执行上面return的匿名函数
     page,
     pageSize,
+    region,
     favoriteJobSetting,
     dataRefresh,
   ]);
@@ -267,6 +308,21 @@ const FavoriteJobView: React.FC = () => {
         }}
       ></FloatButton>
       <Flex vertical className={styles.main}>
+        <Flex className={styles.toolbar} gap="middle" align="center" wrap>
+          <strong>工作地区</strong>
+          <Input.Search
+            allowClear
+            aria-label="工作地区"
+            placeholder="城市、区县或商圈，如 深圳 南山"
+            enterButton="筛选"
+            style={{ width: 360, maxWidth: '100%' }}
+            onSearch={(value) => {
+              setPage(1);
+              setRegion(value.trim());
+            }}
+          />
+          <span>{loading ? '查询中…' : `${region || '全部地区'} · ${total} 个职位`}</span>
+        </Flex>
         <Flex
           flex={1}
           vertical={false}
@@ -297,6 +353,7 @@ const FavoriteJobView: React.FC = () => {
                       <JobItemCard
                         key={item.id}
                         data={item}
+                        comparisonElement={renderComparison(item)}
                         className={styles.item}
                         onCardClick={onCardClickHandle}
                         onLocate={onJobItemLocateHandle}
@@ -358,7 +415,7 @@ const FavoriteJobView: React.FC = () => {
                       ></JobItemCard>
                     ))
                   ) : (
-                    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+                    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={region ? '该地区暂无符合偏好的职位' : '暂无符合偏好的职位'} />
                   )}
                 </Spin>
               </Flex>
@@ -375,23 +432,35 @@ const FavoriteJobView: React.FC = () => {
             </Splitter.Panel>
           </Splitter>
         </Flex>
-        <Flex>
+        <Flex align="center" gap="small" wrap>
           <Spin spinning={loading} delay={100}>
             <Pagination
               className={styles.pagging}
               total={total}
               showSizeChanger
-              showTotal={(total) => `共 ${total} 条记录`}
+              current={page}
+              pageSize={pageSize}
               onChange={(page, pageSize) => {
                 setPage(page);
                 setPageSize(pageSize);
               }}
               pageSizeOptions={[20, 50, 100, 200]}
-              defaultPageSize={20}
             />
           </Spin>
+          <Button type="primary" disabled={!selectedJobs.length} onClick={() => setComparisonOpen(true)}>
+            职位对比（{selectedJobs.length}/{comparisonLimit}）
+          </Button>
+          {selectedJobs.length > 0 && (
+            <Button type="text" onClick={() => setSelectedJobs([])}>清空对比</Button>
+          )}
         </Flex>
       </Flex >
+      <JobComparison
+        jobs={selectedJobs}
+        open={comparisonOpen}
+        onClose={() => setComparisonOpen(false)}
+        onRemove={removeJob}
+      />
       <JobModal data={jobModalData} refresh={refresh}></JobModal>
       <Modal
         title={

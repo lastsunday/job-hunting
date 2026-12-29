@@ -1,9 +1,20 @@
+.toolbar {
+  padding: 12px 16px;
+  border-bottom: 1px solid #1677ff24;
+  background: #1677ff08;
+  overflow-wrap: anywhere;
+}
+.toolbar > span:last-child {
+  color: #1677ff;
+  font-weight: 500;
+}
 .main {
   width: 100%;
   height: 100%;
   overflow: hidden;
 }
 .itemList {
+  background: #7180960d;
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-gutter: stable;
@@ -15,7 +26,9 @@
 .item {
   width: 360px;
   margin-right: 10px;
-  margin-top:13px;
+  margin-top: 12px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px #132c4b0a;
 }
 .pagging {
   margin-top: 10px;

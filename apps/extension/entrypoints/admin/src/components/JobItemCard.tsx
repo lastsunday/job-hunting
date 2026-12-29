@@ -1,3 +1,4 @@
+import { formatSalary } from './salary';
 import { Button, Badge, Card, Dropdown, Flex, Modal, Space, Tag, Typography } from 'antd';
 const { Text, Link, Paragraph } = Typography;
 
@@ -66,6 +67,7 @@ export type JobItemCardProps = {
     auto?: boolean;
   };
   historyElement?: React.ReactNode;
+  comparisonElement?: React.ReactNode;
   companyCommentElement?: React.ReactNode;
   validJobId: (value: string) => Promise<boolean>;
   getAllTagFunction: () => Promise<WhitelistData[]>;
@@ -79,8 +81,9 @@ const JobItemCard: React.FC<JobItemCardProps> = (props) => {
     id,
     name,
     url,
-    salaryMin,
-    salaryMax,
+    location,
+    degree,
+    demandYear,
     company,
     jobTagList,
     address,
@@ -218,16 +221,21 @@ const JobItemCard: React.FC<JobItemCardProps> = (props) => {
               event.stopPropagation();
             }}
             ellipsis
-            underline
             className={styles.name}
+            title={name}
             href={url}
             target="_blank"
           >
             {name}
           </Link>
-          <Text type="warning" className={styles.salary}>
-            {Math.ceil(salaryMin)} - {Math.ceil(salaryMax)}
+          <Text className={styles.salary}>
+            {formatSalary(props.data).monthly}
           </Text>
+        </Flex>
+        <Flex className={styles.requirements} gap="small" wrap>
+          {location && <span>{location}</span>}
+          {degree && <span>{degree}</span>}
+          {demandYear > 0 && <span>{demandYear} 年以上经验</span>}
         </Flex>
         <Flex className={styles.marginTop} wrap={true} gap={2}>
           {genCompanyTag(companyTagList)}
@@ -240,7 +248,6 @@ const JobItemCard: React.FC<JobItemCardProps> = (props) => {
                   event.stopPropagation();
                 }}
                 ellipsis
-                type="warning"
                 underline
                 href={companyUrl}
                 target="_blank"
@@ -256,7 +263,6 @@ const JobItemCard: React.FC<JobItemCardProps> = (props) => {
                   event.stopPropagation();
                 }}
                 ellipsis
-                type="warning"
                 underline
                 href={`https://aiqicha.baidu.com/s?q=${encodeURIComponent(
                   companyName
@@ -306,7 +312,7 @@ const JobItemCard: React.FC<JobItemCardProps> = (props) => {
           className={`${styles.marginTop} ${styles.item}`}
         >
           <Text ellipsis className={styles.address}>
-            <div className="i-entypo:address inline-flex" /> {address}
+            <div className="i-entypo:address inline-flex" /> {address || location || '地址未注明'}
           </Text>
           <Text style={{ color: '#1677ff' }}>
             <div className="i-mdi:location inline-flex" />
@@ -322,6 +328,9 @@ const JobItemCard: React.FC<JobItemCardProps> = (props) => {
             {cleanHTMLTag(desc)}
           </Paragraph>
         </Flex>
+        {props.comparisonElement && (
+          <div className={styles.comparison}>{props.comparisonElement}</div>
+        )}
         <Flex
           className={`${styles.marginTop} ${styles.item}`}
           flex={1}

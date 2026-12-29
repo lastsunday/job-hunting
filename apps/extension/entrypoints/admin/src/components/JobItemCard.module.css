@@ -13,15 +13,33 @@
   align-items: center;
 }
 
-.name {
-  width: 200px;
-  font-size: 15px;
+.main .name {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 600;
 }
 
-.salary {
-  width: 150px;
-  font-size: 18px;
+.main .salary {
+  margin-left: 8px;
+  color: #0d9488;
+  font-size: 15px;
+  font-weight: 600;
   text-align: right;
+}
+
+.requirements {
+  margin-top: 6px;
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.comparison {
+  margin: 10px 0;
+  padding: 8px;
+  border-radius: 8px;
+  background: #0d948810;
+  font-size: 12px;
 }
 
 .marginTop {
