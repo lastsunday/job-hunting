@@ -35,7 +35,7 @@ import { Page, useAnalysis } from '../../hooks/analysis';
 import { useJob } from '../../hooks/job';
 import FavoriteJobSettingView from './FavoriteJobSettingView';
 import JobComparison, { comparisonLimit } from './JobComparison';
-import { regionFromSelection } from './regionSelection';
+import { regionFeedback, regionFromSelection } from './regionSelection';
 import regionOptions from '../../assets/data/pca-code.json';
 import { formatSalary } from '../../components/salary';
 import './FavoriteJobView.css';
@@ -352,14 +352,12 @@ const FavoriteJobView: React.FC = () => {
             onSearch={(value) => {
               setPage(1);
               setRegionSelection([]);
-              setRegion(value.trim());
+              const selectedRegion = value.trim();
+              setRegionInput(selectedRegion);
+              setRegion(selectedRegion);
             }}
           />
-          <span>{!region && regionSelection.length > 0
-            ? regionSelection.length === 1
-              ? '仅选省份不筛选，请继续选择城市'
-              : '请选择区县以筛选职位'
-            : loading ? '查询中…' : `${region || '全部地区'} · ${total} 个职位`}</span>
+          <span role="status">{regionFeedback(region, regionInput, regionSelection, total, loading)}</span>
         </Flex>
         <Flex
           flex={1}

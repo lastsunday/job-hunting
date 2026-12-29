@@ -13,3 +13,21 @@ export function regionFromSelection(names: string[] = []) {
     .map(normalize);
   return [...new Set(parts)].join(' ');
 }
+
+export function regionFeedback(
+  region: string,
+  input: string,
+  selection: string[],
+  total: number,
+  loading: boolean
+) {
+  if (!region && selection.length > 0) {
+    return selection.length === 1
+      ? '仅选省份不筛选，请继续选择城市'
+      : '请选择区县以筛选职位';
+  }
+  const current = loading ? '查询中…' : `${region || '全部地区'} · ${total} 个职位`;
+  return input.trim() !== region
+    ? `${current} · 输入未提交，点击筛选应用`
+    : current;
+}
