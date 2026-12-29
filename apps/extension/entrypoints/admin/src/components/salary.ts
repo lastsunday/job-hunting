@@ -3,8 +3,10 @@ import type { JobData } from '../data/JobData';
 type Salary = Pick<JobData, 'salaryMin' | 'salaryMax' | 'salaryTotalMonth'>;
 
 export function formatSalary(job: Salary) {
-  const min = Number(job.salaryMin);
-  const max = Number(job.salaryMax);
+  const min =
+    job.salaryMin == null || job.salaryMin === '' ? NaN : Number(job.salaryMin);
+  const max =
+    job.salaryMax == null || job.salaryMax === '' ? NaN : Number(job.salaryMax);
   const months = Number(job.salaryTotalMonth);
   const hasMonths = Number.isFinite(months) && months > 0;
   const range = (factor: number) => {
@@ -13,8 +15,8 @@ export function formatSalary(job: Salary) {
     if (min > 0 && max > 0 && min <= max) {
       return min === max ? format(min) : `${format(min)}–${format(max)}`;
     }
-    if (min > 0 && !max) return `${format(min)} 起`;
-    if (max > 0 && !min) return `最高 ${format(max)}`;
+    if (min > 0 && !(max > 0)) return `${format(min)} 起`;
+    if (max > 0 && !(min > 0)) return `最高 ${format(max)}`;
     return null;
   };
   const monthly = range(1);
