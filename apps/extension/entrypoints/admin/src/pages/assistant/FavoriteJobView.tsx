@@ -338,8 +338,8 @@ const FavoriteJobView: React.FC = () => {
             value={regionInput}
             onChange={(event) => {
               setRegionInput(event.target.value);
-              setRegionSelection([]);
               if (!event.target.value) {
+                setRegionSelection([]);
                 setPage(1);
                 setRegion('');
               }
