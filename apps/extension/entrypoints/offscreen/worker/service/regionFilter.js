@@ -4,6 +4,6 @@ export function getRegionTerms(region) {
 
 export function getRegionWhereSql(terms) {
     return terms.map((_, index) =>
-        ` AND strpos(concat_ws(' ', t1.job_location_name, t1.job_address), $${index + 1}) > 0`
+        ` AND strpos(lower(concat_ws(' ', t1.job_location_name, t1.job_address)), lower( $${index + 1})) > 0`
     ).join('');
 }
