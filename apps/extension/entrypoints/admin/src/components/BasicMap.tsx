@@ -8,7 +8,8 @@ import Map, {
   Source,
 } from '@vis.gl/react-maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { getJobMapBounds } from './jobMapBounds';
 
 import { JobData } from '../data/JobData';
 import './BasicMap.css';
@@ -39,6 +40,7 @@ export type BasicMapProps = {
   zoom: number;
   locateItem?: JobData;
   initLocateItem?: JobData;
+  fitToData?: boolean;
 };
 
 const BasicMap: React.FC<BasicMapProps> = ({
@@ -48,6 +50,7 @@ const BasicMap: React.FC<BasicMapProps> = ({
   zoom,
   locateItem,
   initLocateItem,
+  fitToData = false,
 }) => {
   const [popupInfo, setPopupInfo] = useState(null);
   const mapRef = useRef<MapRef>();
@@ -82,7 +85,24 @@ const BasicMap: React.FC<BasicMapProps> = ({
     resetData();
   }, [data]);
 
+  const fitJobsOnMap = useCallback(() => {
+    if (!fitToData || !mapRef.current?.getMap().isStyleLoaded()) return;
+    const bounds = getJobMapBounds(data);
+    if (!bounds) {
+      mapRef.current.flyTo({ center: [longitude, latitude], zoom });
+    } else if (bounds[0][0] === bounds[1][0] && bounds[0][1] === bounds[1][1]) {
+      mapRef.current.flyTo({ center: bounds[0], zoom: 12 });
+    } else {
+      mapRef.current.fitBounds(bounds, { padding: 64, maxZoom: 12, duration: 450 });
+    }
+  }, [data, fitToData, longitude, latitude, zoom]);
+
   useEffect(() => {
+    fitJobsOnMap();
+  }, [fitJobsOnMap]);
+
+  useEffect(() => {
+    if (fitToData) return;
     if (initLocateItem) {
       if (initLocateItem.longitude != null && initLocateItem.latitude != null) {
         mapRef.current.flyTo({
@@ -198,6 +218,7 @@ const BasicMap: React.FC<BasicMapProps> = ({
       <div className="main">
         <Map
           ref={mapRef}
+          onLoad={fitJobsOnMap}
           onClick={onClick}
           interactiveLayerIds={['clusters', 'unclustered-point']}
           initialViewState={{

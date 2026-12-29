@@ -11,7 +11,9 @@ import JobSnapshotHistory from '@/entrypoints/components/JobSnapshotHistory';
 import { CompanyComment } from '@/common/data/domain/companyComment';
 import { SearchOutlined } from '@ant-design/icons';
 import {
+  Alert,
   Button,
+  Cascader,
   Checkbox,
   Empty,
   Flex,
@@ -34,6 +36,8 @@ import { Page, useAnalysis } from '../../hooks/analysis';
 import { useJob } from '../../hooks/job';
 import FavoriteJobSettingView from './FavoriteJobSettingView';
 import JobComparison, { comparisonLimit } from './JobComparison';
+import { regionFeedback, regionFromSelection } from './regionSelection';
+import regionOptions from '../../assets/data/pca-code.json';
 import { formatSalary } from '../../components/salary';
 import './FavoriteJobView.css';
 import styles from './FavoriteJobView.module.css';
@@ -47,6 +51,8 @@ const { queryAnalysisConfig } = useAnalysis();
 const { convertToJobDataList } = useJob();
 
 const FavoriteJobView: React.FC = () => {
+  const [regionSelection, setRegionSelection] = useState<string[]>([]);
+  const [regionInput, setRegionInput] = useState('');
   const [selectedJobs, setSelectedJobs] = useState<JobData[]>([]);
   const [comparisonOpen, setComparisonOpen] = useState(false);
 
@@ -89,6 +95,7 @@ const FavoriteJobView: React.FC = () => {
   const [region, setRegion] = useState('');
   const [pageSize, setPageSize] = useState(20);
   const [loading, setLoading] = React.useState<boolean>(false);
+  const [searchError, setSearchError] = useState(false);
   const [whitelist, setWhitelist] = useState([]);
 
   const [disabled, setDisabled] = useState(true);
@@ -190,6 +197,7 @@ const FavoriteJobView: React.FC = () => {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    setSearchError(false);
     const search = async () => {
       try {
         const searchResult = await AssistantApi.assistantSearchFaviousJob(
@@ -209,16 +217,33 @@ const FavoriteJobView: React.FC = () => {
           return;
         }
         if (jobSnapshotConfig.enable) {
-          const result = await getSnapshotItemsByJobIds(
-            searchResult.items.map((item) => item.jobId)
-          );
-          if (cancelled) return;
-          setSnapshotItems(result);
+          try {
+            const result = await getSnapshotItemsByJobIds(
+              searchResult.items.map((item) => item.jobId)
+            );
+            if (cancelled) return;
+            setSnapshotItems(result);
+          } catch {
+            if (!cancelled) setSnapshotItems([]);
+          }
         }
-        const companyCommentResult = await CompanyCommentApi.companyCommentSearch({
-          companyId: searchResult.items.map(item => genIdByCompanyName(item.jobCompanyName))
-        });
-        if (!cancelled) setCompanyCommentItems([...companyCommentResult.items]);
+        try {
+          const companyCommentResult = await CompanyCommentApi.companyCommentSearch({
+            companyId: searchResult.items.map(item => genIdByCompanyName(item.jobCompanyName))
+          });
+          if (!cancelled) setCompanyCommentItems([...companyCommentResult.items]);
+        } catch {
+          if (!cancelled) setCompanyCommentItems([]);
+        }
+      } catch {
+        if (cancelled) return;
+        setSearchError(true);
+        setData([]);
+        setTotal(0);
+        setSnapshotItems([]);
+        setCompanyCommentItems([]);
+        setInitLocateItem(null);
+        setLocateJobItem(null);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -310,7 +335,35 @@ const FavoriteJobView: React.FC = () => {
       <Flex vertical className={styles.main}>
         <Flex className={styles.toolbar} gap="middle" align="center" wrap>
           <strong>工作地区</strong>
+          <Cascader
+            aria-label="选择城市或区县"
+            placeholder="选择中国省市区"
+            options={regionOptions}
+            fieldNames={{ label: 'name', value: 'name', children: 'children' }}
+            value={regionSelection}
+            changeOnSelect
+            allowClear
+            showSearch
+            style={{ width: 190, maxWidth: '100%' }}
+            onChange={(value) => {
+              const selection = Array.isArray(value) ? value as string[] : [];
+              setRegionSelection(selection);
+              const selectedRegion = regionFromSelection(selection);
+              setRegionInput(selectedRegion);
+              setPage(1);
+              setRegion(selectedRegion);
+            }}
+          />
           <Input.Search
+            value={regionInput}
+            onChange={(event) => {
+              setRegionInput(event.target.value);
+              if (!event.target.value) {
+                setRegionSelection([]);
+                setPage(1);
+                setRegion('');
+              }
+            }}
             allowClear
             aria-label="工作地区"
             placeholder="城市、区县或商圈，如 深圳 南山"
@@ -318,11 +371,32 @@ const FavoriteJobView: React.FC = () => {
             style={{ width: 360, maxWidth: '100%' }}
             onSearch={(value) => {
               setPage(1);
-              setRegion(value.trim());
+              setRegionSelection([]);
+              const selectedRegion = value.trim();
+              setRegionInput(selectedRegion);
+              setRegion(selectedRegion);
             }}
           />
-          <span>{loading ? '查询中…' : `${region || '全部地区'} · ${total} 个职位`}</span>
+          {!searchError && (
+            <span className={styles.regionStatus} role="status">
+              {regionFeedback(region, regionInput, regionSelection, total, loading)}
+            </span>
+          )}
+          {!loading && data.length > 0 && (
+            <span className={styles.mapSummary}>
+              地图：本页 {data.filter((job) => job.longitude != null && job.latitude != null).length}/{data.length} 个职位有坐标
+            </span>
+          )}
         </Flex>
+        {searchError && (
+          <Alert
+            type="error"
+            showIcon
+            className={styles.searchError}
+            message="职位查询失败，无法显示结果"
+            action={<Button size="small" onClick={() => setDataRefresh((value) => !value)}>重试</Button>}
+          />
+        )}
         <Flex
           flex={1}
           vertical={false}
@@ -415,7 +489,7 @@ const FavoriteJobView: React.FC = () => {
                       ></JobItemCard>
                     ))
                   ) : (
-                    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={region ? '该地区暂无符合偏好的职位' : '暂无符合偏好的职位'} />
+                    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={searchError ? '查询失败，请重试' : region ? '该地区暂无符合偏好的职位' : '暂无符合偏好的职位'} />
                   )}
                 </Spin>
               </Flex>
@@ -426,6 +500,7 @@ const FavoriteJobView: React.FC = () => {
                 latitude={39.906217}
                 zoom={3}
                 data={data}
+                fitToData
                 locateItem={locateJobItem}
                 initLocateItem={initLocateItem}
               ></BasicMap>

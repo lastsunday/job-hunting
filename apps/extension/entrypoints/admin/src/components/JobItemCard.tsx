@@ -69,11 +69,11 @@ export type JobItemCardProps = {
   historyElement?: React.ReactNode;
   comparisonElement?: React.ReactNode;
   companyCommentElement?: React.ReactNode;
-  validJobId: (value: string) => Promise<boolean>;
-  getAllTagFunction: () => Promise<WhitelistData[]>;
-  onJobTagSave: (data: JobTagEditData) => Promise<void>;
-  validCompanyName: (value: string) => Promise<boolean>;
-  onCompanyTagSave: (data: CompanyTagEditData) => Promise<void>;
+  validJobId?: (value: string) => Promise<boolean>;
+  getAllTagFunction?: () => Promise<WhitelistData[]>;
+  onJobTagSave?: (data: JobTagEditData) => Promise<void>;
+  validCompanyName?: (value: string) => Promise<boolean>;
+  onCompanyTagSave?: (data: CompanyTagEditData) => Promise<void>;
   onLlmRequest?: (url: string, body: string | object) => Promise<object>;
 };
 const JobItemCard: React.FC<JobItemCardProps> = (props) => {
@@ -87,6 +87,8 @@ const JobItemCard: React.FC<JobItemCardProps> = (props) => {
     company,
     jobTagList,
     address,
+    longitude,
+    latitude,
     publishDatetime,
     bossName,
     bossPosition,
@@ -99,6 +101,7 @@ const JobItemCard: React.FC<JobItemCardProps> = (props) => {
   } = props.data;
   const { name: companyName, companyTagList, url: companyUrl } = company;
   const { onLocate, validJobId, getAllTagFunction, onJobTagSave, validCompanyName, onCompanyTagSave } = props;
+  const canLocate = onLocate && longitude != null && latitude != null;
 
   const [isJobTagEditModalOpen, setIsJobTagEditModalOpen] = useState(false);
   const [editJobTagData, setEditJobTagData] = useState<JobTagEditData>();
@@ -305,19 +308,21 @@ const JobItemCard: React.FC<JobItemCardProps> = (props) => {
           {genJobTag(jobTagList)}
         </Flex>
         <Flex
-          onClick={(e) => {
+          onClick={canLocate ? (e) => {
             e.stopPropagation();
             onLocate(props.data);
-          }}
+          } : undefined}
           className={`${styles.marginTop} ${styles.item}`}
         >
           <Text ellipsis className={styles.address}>
             <div className="i-entypo:address inline-flex" /> {address || location || '地址未注明'}
           </Text>
-          <Text style={{ color: '#1677ff' }}>
-            <div className="i-mdi:location inline-flex" />
-            定位
-          </Text>
+          {canLocate && (
+            <Text style={{ color: '#1677ff' }}>
+              <div className="i-mdi:location inline-flex" />
+              定位
+            </Text>
+          )}
         </Flex>
         <Flex className={`${styles.marginTop} ${styles.item}`}>
           <Paragraph
@@ -346,78 +351,82 @@ const JobItemCard: React.FC<JobItemCardProps> = (props) => {
               e.stopPropagation();
             }}>
               <div>{props.historyElement}</div>
-              <Dropdown menu={
-                {
-                  items: [
-                    { label: "职位标签", key: "jobTag" },
-                    companyUrl ? { label: "公司标签", key: "companyTag" } : null,
-                  ], onClick: (e) => {
-                    e.domEvent.stopPropagation();
-                    const key = e.key;
-                    if (key == "jobTag") {
-                      setEditJobTagDataAndOpenModal();
-                    } else {
-                      setEditCompanyTagDataAndOpenModal();
+              {validJobId && getAllTagFunction && onJobTagSave && validCompanyName && onCompanyTagSave && (
+                <>
+                  <Dropdown menu={
+                    {
+                      items: [
+                        { label: "职位标签", key: "jobTag" },
+                        companyUrl ? { label: "公司标签", key: "companyTag" } : null,
+                      ], onClick: (e) => {
+                        e.domEvent.stopPropagation();
+                        const key = e.key;
+                        if (key == "jobTag") {
+                          setEditJobTagDataAndOpenModal();
+                        } else {
+                          setEditCompanyTagDataAndOpenModal();
+                        }
+                      }
                     }
-                  }
-                }
-              }>
-                <Button size='small' color='primary' variant='dashed' onClick={(e) => {
-                  e.stopPropagation();
-                  setEditJobTagDataAndOpenModal();
-                }}>
-                  <Space>
-                    编辑
-                    <DownOutlined />
-                  </Space>
-                </Button>
-              </Dropdown>
-              <Modal
-                title={"编辑职位标签"}
-                open={isJobTagEditModalOpen}
-                onCancel={(e) => {
-                  setIsJobTagEditModalOpen(false);
-                }}
-                maskClosable={false}
-                footer={null}
-                style={{ maxWidth: "1000px" }}
-                width="80%"
-                destroyOnClose
-              >
-                <JobTagEdit
-                  data={editJobTagData}
-                  onSave={async (data) => {
-                    const result = await onJobTagSave(data);
-                    setIsJobTagEditModalOpen(false);
-                    return result;
-                  }}
-                  getWhitelistFunction={getAllTagFunction}
-                  validJobId={validJobId}
-                ></JobTagEdit>
-              </Modal>
-              <Modal
-                title={'编辑公司标签'}
-                open={isCompanyTagEditModalOpen}
-                onCancel={() => {
-                  setIsCompanyTagEditModalOpen(false);
-                }}
-                maskClosable={false}
-                footer={null}
-                style={{ maxWidth: '1000px' }}
-                width="80%"
-                destroyOnClose
-              >
-                <CompanyTagEdit
-                  data={editCompanyTagData}
-                  onSave={async (data) => {
-                    const result = await onCompanyTagSave(data);
-                    setIsCompanyTagEditModalOpen(false);
-                    return result;
-                  }}
-                  getWhitelistFunction={getAllTagFunction}
-                  validCompanyName={validCompanyName}
-                ></CompanyTagEdit>
-              </Modal>
+                  }>
+                    <Button size='small' color='primary' variant='dashed' onClick={(e) => {
+                      e.stopPropagation();
+                      setEditJobTagDataAndOpenModal();
+                    }}>
+                      <Space>
+                        编辑
+                        <DownOutlined />
+                      </Space>
+                    </Button>
+                  </Dropdown>
+                  <Modal
+                    title={"编辑职位标签"}
+                    open={isJobTagEditModalOpen}
+                    onCancel={(e) => {
+                      setIsJobTagEditModalOpen(false);
+                    }}
+                    maskClosable={false}
+                    footer={null}
+                    style={{ maxWidth: "1000px" }}
+                    width="80%"
+                    destroyOnClose
+                  >
+                    <JobTagEdit
+                      data={editJobTagData}
+                      onSave={async (data) => {
+                        const result = await onJobTagSave(data);
+                        setIsJobTagEditModalOpen(false);
+                        return result;
+                      }}
+                      getWhitelistFunction={getAllTagFunction}
+                      validJobId={validJobId}
+                    ></JobTagEdit>
+                  </Modal>
+                  <Modal
+                    title={'编辑公司标签'}
+                    open={isCompanyTagEditModalOpen}
+                    onCancel={() => {
+                      setIsCompanyTagEditModalOpen(false);
+                    }}
+                    maskClosable={false}
+                    footer={null}
+                    style={{ maxWidth: '1000px' }}
+                    width="80%"
+                    destroyOnClose
+                  >
+                    <CompanyTagEdit
+                      data={editCompanyTagData}
+                      onSave={async (data) => {
+                        const result = await onCompanyTagSave(data);
+                        setIsCompanyTagEditModalOpen(false);
+                        return result;
+                      }}
+                      getWhitelistFunction={getAllTagFunction}
+                      validCompanyName={validCompanyName}
+                    ></CompanyTagEdit>
+                  </Modal>
+                </>
+              )}
             </Flex>
             <Text ellipsis>{`${bossName ?? ''}【${bossPosition ?? ''}】`}</Text>
             <img
