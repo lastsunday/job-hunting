@@ -21,3 +21,10 @@ test('县和省直辖县级行政区划不作为地名', () => {
   expect(regionFromSelection(['重庆市', '县', '巫溪县'])).toBe('重庆 巫溪');
   expect(regionFromSelection(['湖北省', '省直辖县级行政区划', '仙桃市'])).toBe('仙桃');
 });
+
+test('自治州和同名市区使用简短且不重复的搜索词', () => {
+  expect(regionFromSelection(['云南省', '大理白族自治州', '大理市'])).toBe('大理');
+  expect(regionFromSelection(['湖北省', '恩施土家族苗族自治州', '恩施市'])).toBe('恩施');
+  expect(regionFromSelection(['新疆维吾尔自治区', '伊犁哈萨克自治州', '伊宁市'])).toBe('伊犁 伊宁');
+  expect(regionFromSelection(['新疆维吾尔自治区', '和田地区', '和田市'])).toBe('和田');
+});
