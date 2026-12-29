@@ -16,3 +16,8 @@ test('清空级联选择不会崩溃', () => {
   expect(regionFromSelection(undefined)).toBe('');
   expect(regionFromSelection([])).toBe('');
 });
+
+test('县和省直辖县级行政区划不作为地名', () => {
+  expect(regionFromSelection(['重庆市', '县', '巫溪县'])).toBe('重庆 巫溪');
+  expect(regionFromSelection(['湖北省', '省直辖县级行政区划', '仙桃市'])).toBe('仙桃');
+});
