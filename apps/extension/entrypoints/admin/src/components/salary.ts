@@ -4,6 +4,7 @@ type Salary = Pick<JobData, 'salaryMin' | 'salaryMax' | 'salaryTotalMonth'> &
   Partial<Pick<JobData, 'platform'>>;
 
 export function formatSalary(job: Salary) {
+  const currency = job.platform === 'JOBSDB' ? '港元' : '元';
   const min =
     job.salaryMin == null || job.salaryMin === '' ? NaN : Number(job.salaryMin);
   const max =
