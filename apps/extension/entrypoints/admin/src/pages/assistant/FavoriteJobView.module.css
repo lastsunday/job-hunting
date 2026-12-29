@@ -4,9 +4,13 @@
   background: #1677ff08;
   overflow-wrap: anywhere;
 }
-.toolbar > span:last-child {
+.regionStatus {
   color: #1677ff;
   font-weight: 500;
+}
+.mapSummary {
+  color: #64748b;
+  font-size: 12px;
 }
 .main {
   width: 100%;

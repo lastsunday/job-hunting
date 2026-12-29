@@ -357,7 +357,14 @@ const FavoriteJobView: React.FC = () => {
               setRegion(selectedRegion);
             }}
           />
-          <span role="status">{regionFeedback(region, regionInput, regionSelection, total, loading)}</span>
+          <span className={styles.regionStatus} role="status">
+            {regionFeedback(region, regionInput, regionSelection, total, loading)}
+          </span>
+          {!loading && data.length > 0 && (
+            <span className={styles.mapSummary}>
+              地图：本页 {data.filter((job) => job.longitude != null && job.latitude != null).length}/{data.length} 个职位有坐标
+            </span>
+          )}
         </Flex>
         <Flex
           flex={1}
