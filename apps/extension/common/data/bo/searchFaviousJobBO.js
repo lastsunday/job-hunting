@@ -5,6 +5,7 @@ export class SearchFaviousJobBO extends PageBO {
     nameDislikeKeywordList;
     salary;
     addressKeywordList;
+    region;
     descKeywordList;
     descDislikeKeywordList;
     dislikeCompanyTagList;

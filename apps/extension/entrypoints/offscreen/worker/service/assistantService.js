@@ -26,7 +26,8 @@ export const AssistantService = {
         try {
             let result = new SearchJobDTO();
             let sqlQuery = "";
-            let whereCondition = genJobSearchWhereConditionSql(param);
+            const regions = param.region?.trim().split(/\s+/).filter(Boolean) ?? [];
+            let whereCondition = genJobSearchWhereConditionSql(param, regions);
             let orderBy = "";
             if (param.orderByColumn != null && param.orderBy != null) {
                 orderBy =
@@ -50,12 +51,12 @@ export const AssistantService = {
             sqlQuery += limit;
             let items = [];
             let total = 0;
-            const { rows } = await (await getDb()).query(sqlQuery);
+            const { rows } = await (await getDb()).query(sqlQuery, regions);
             const queryRows = convertRows(rows);
             await _fillSearchResultExtraInfo(items, queryRows);
             //count
             let sqlCount = `SELECT COUNT(*) AS total from (${sqlQueryCountSubSql}) AS t1`;
-            const { rows: queryCountRows } = await (await getDb()).query(sqlCount);
+            const { rows: queryCountRows } = await (await getDb()).query(sqlCount, regions);
             total = queryCountRows[0].total;
             result.items = items;
             result.total = total;
@@ -103,8 +104,11 @@ export const AssistantService = {
  *
  * @returns string sql
  */
-function genJobSearchWhereConditionSql(param) {
+function genJobSearchWhereConditionSql(param, regions) {
     let whereCondition = "";
+    regions.forEach((_, index) => {
+        whereCondition += ` AND strpos(concat_ws(' ', t1.job_location_name, t1.job_address), $${index + 1}) > 0`;
+    });
     whereCondition += genLikeSql(param.nameKeywordList, "job_name");
     whereCondition += genNotLikeSql(param.nameDislikeKeywordList, "job_name");
     whereCondition += genValueConditionSql(param.salary, "job_salary_max", ">=")
