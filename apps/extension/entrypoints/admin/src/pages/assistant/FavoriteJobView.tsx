@@ -12,6 +12,7 @@ import { CompanyComment } from '@/common/data/domain/companyComment';
 import { SearchOutlined } from '@ant-design/icons';
 import {
   Button,
+  Cascader,
   Checkbox,
   Empty,
   Flex,
@@ -34,6 +35,8 @@ import { Page, useAnalysis } from '../../hooks/analysis';
 import { useJob } from '../../hooks/job';
 import FavoriteJobSettingView from './FavoriteJobSettingView';
 import JobComparison, { comparisonLimit } from './JobComparison';
+import { regionFromSelection } from './regionSelection';
+import regionOptions from '../../assets/data/pca-code.json';
 import { formatSalary } from '../../components/salary';
 import './FavoriteJobView.css';
 import styles from './FavoriteJobView.module.css';
@@ -47,6 +50,8 @@ const { queryAnalysisConfig } = useAnalysis();
 const { convertToJobDataList } = useJob();
 
 const FavoriteJobView: React.FC = () => {
+  const [regionSelection, setRegionSelection] = useState<string[]>([]);
+  const [regionInput, setRegionInput] = useState('');
   const [selectedJobs, setSelectedJobs] = useState<JobData[]>([]);
   const [comparisonOpen, setComparisonOpen] = useState(false);
 
@@ -310,7 +315,35 @@ const FavoriteJobView: React.FC = () => {
       <Flex vertical className={styles.main}>
         <Flex className={styles.toolbar} gap="middle" align="center" wrap>
           <strong>工作地区</strong>
+          <Cascader
+            aria-label="选择城市或区县"
+            placeholder="选择中国省市区"
+            options={regionOptions}
+            fieldNames={{ label: 'name', value: 'name', children: 'children' }}
+            value={regionSelection}
+            changeOnSelect
+            allowClear
+            showSearch
+            style={{ width: 190, maxWidth: '100%' }}
+            onChange={(value) => {
+              const selection = value as string[];
+              setRegionSelection(selection);
+              const selectedRegion = regionFromSelection(selection);
+              setRegionInput(selectedRegion);
+              setPage(1);
+              setRegion(selectedRegion);
+            }}
+          />
           <Input.Search
+            value={regionInput}
+            onChange={(event) => {
+              setRegionInput(event.target.value);
+              if (!event.target.value) {
+                setRegionSelection([]);
+                setPage(1);
+                setRegion('');
+              }
+            }}
             allowClear
             aria-label="工作地区"
             placeholder="城市、区县或商圈，如 深圳 南山"
@@ -318,10 +351,11 @@ const FavoriteJobView: React.FC = () => {
             style={{ width: 360, maxWidth: '100%' }}
             onSearch={(value) => {
               setPage(1);
+              setRegionSelection([]);
               setRegion(value.trim());
             }}
           />
-          <span>{loading ? '查询中…' : `${region || '全部地区'} · ${total} 个职位`}</span>
+          <span>{regionSelection.length === 1 ? '请选择城市' : loading ? '查询中…' : `${region || '全部地区'} · ${total} 个职位`}</span>
         </Flex>
         <Flex
           flex={1}
