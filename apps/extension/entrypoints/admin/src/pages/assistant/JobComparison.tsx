@@ -18,7 +18,9 @@ export const comparisonFields = {
   预估年薪: (job: JobData) => formatSalary(job).annual,
   工作地点: (job: JobData) => job.address || job.location,
   学历: (job: JobData) => job.degree,
-  经验要求: (job: JobData) => job.demandYear > 0 ? `${job.demandYear} 年以上` : null,
+  经验要求: (job: JobData) => String(job.demandYear) === '0'
+    ? '不限经验'
+    : job.demandYear > 0 ? `${job.demandYear} 年以上` : null,
   技能: (job: JobData) => job.skillTagList?.join('、'),
   福利: (job: JobData) => job.welfareTagList?.join('、'),
 };

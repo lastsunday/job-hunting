@@ -14,7 +14,7 @@ test('对比展示来源、发布时间和经验要求', () => {
 });
 
 test('缺少发布时间和经验要求时不显示虚构信息', () => {
-  const job = { publishDatetime: null, demandYear: 0 } as JobData;
+  const job = { publishDatetime: null, demandYear: null } as JobData;
   expect(comparisonFields.职位日期(job)).toBeNull();
   expect(comparisonFields.经验要求(job)).toBeNull();
 });
@@ -22,4 +22,10 @@ test('缺少发布时间和经验要求时不显示虚构信息', () => {
 test('猎聘记录的是最近刷新时间，不显示为发布时间', () => {
   const job = { platform: 'LIEPIN', publishDatetime: new Date('2026-12-15T12:00:00') } as JobData;
   expect(comparisonFields.职位日期(job)).toBe('最近刷新：2026-12-15');
+});
+
+test('明确无需经验与未知经验要求分开显示', () => {
+  expect(comparisonFields.经验要求({ demandYear: 0 } as JobData)).toBe('不限经验');
+  expect(comparisonFields.经验要求({ demandYear: '0' } as unknown as JobData)).toBe('不限经验');
+  expect(comparisonFields.经验要求({ demandYear: '' } as unknown as JobData)).toBeNull();
 });
