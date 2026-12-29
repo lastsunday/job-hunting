@@ -17,3 +17,11 @@ test('忽略缺失坐标，无坐标时不调整到无效边界', () => {
   expect(getJobMapBounds([{ longitude: 113.9, latitude: 22.5 }]))
     .toEqual([[113.9, 22.5], [113.9, 22.5]]);
 });
+
+test('保留数据库返回的数字字符串坐标并转换为数字边界', () => {
+  expect(getJobMapBounds([
+    { longitude: '114.05', latitude: '22.55' },
+    { longitude: '113.93', latitude: '22.54' },
+    { longitude: '', latitude: 22.5 },
+  ])).toEqual([[113.93, 22.54], [114.05, 22.55]]);
+});
