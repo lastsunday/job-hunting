@@ -355,7 +355,11 @@ const FavoriteJobView: React.FC = () => {
               setRegion(value.trim());
             }}
           />
-          <span>{regionSelection.length === 1 ? '仅选省份不筛选，请继续选择城市' : loading ? '查询中…' : `${region || '全部地区'} · ${total} 个职位`}</span>
+          <span>{!region && regionSelection.length > 0
+            ? regionSelection.length === 1
+              ? '仅选省份不筛选，请继续选择城市'
+              : '请选择区县以筛选职位'
+            : loading ? '查询中…' : `${region || '全部地区'} · ${total} 个职位`}</span>
         </Flex>
         <Flex
           flex={1}
