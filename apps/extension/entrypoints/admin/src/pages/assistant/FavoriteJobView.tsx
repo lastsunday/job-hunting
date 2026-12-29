@@ -500,6 +500,7 @@ const FavoriteJobView: React.FC = () => {
                 latitude={39.906217}
                 zoom={3}
                 data={data}
+                fitToData
                 locateItem={locateJobItem}
                 initLocateItem={initLocateItem}
               ></BasicMap>
