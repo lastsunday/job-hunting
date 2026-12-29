@@ -31,7 +31,7 @@ const publishDateOffsetOptions = [
 
 const sortModeOptions = [
   { label: "最近发现在前面", value: 0 },
-  { label: "最近发布在前面", value: 1 },
+  { label: "职位日期较新在前", value: 1 },
 ];
 
 const FavoriteJobSettingView: React.FC<FavoriteJobSettingProps> = (props) => {
@@ -157,7 +157,8 @@ const FavoriteJobSettingView: React.FC<FavoriteJobSettingProps> = (props) => {
           />
         </Form.Item>
         <Form.Item<FavoriteJobSettingData>
-          label="职位发布时间"
+          label="职位日期"
+          tooltip="猎聘按最近刷新时间筛选，其他平台按发布时间筛选"
           name="publishDateOffset"
         >
           <Radio.Group>
@@ -168,7 +169,11 @@ const FavoriteJobSettingView: React.FC<FavoriteJobSettingProps> = (props) => {
             ))}
           </Radio.Group>
         </Form.Item>
-        <Form.Item<FavoriteJobSettingData> label="排序" name="sortMode">
+        <Form.Item<FavoriteJobSettingData>
+          label="排序"
+          tooltip="猎聘按最近刷新时间排序，其他平台按发布时间排序"
+          name="sortMode"
+        >
           <Radio.Group>
             {sortModeOptions.map((item, index) => (
               <Radio key={index} value={item.value}>

@@ -129,6 +129,8 @@ export function useJob() {
                 return "猎聘网";
             case PLATFORM_ZHILIAN:
                 return "智联招聘";
+            case PLATFORM_JOBSDB:
+                return "JobsDB";
             case PLATFORM_JOBONLINE:
                 return "就业在线";
             case PLATFORM_GGFW_HRSS_GD:

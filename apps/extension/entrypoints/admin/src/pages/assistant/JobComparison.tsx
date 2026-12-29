@@ -1,15 +1,25 @@
 import { Button, Modal, Table } from 'antd';
 import type { JobData } from '../../data/JobData';
 import { formatSalary } from '../../components/salary';
+import { formatExperience } from '../../components/experience';
+import { useJob } from '../../hooks/job';
+import dayjs from 'dayjs';
+import { getJobDateKind } from '../../components/jobDate';
 
 export const comparisonLimit = 4;
+const { platformFormat } = useJob();
 
-const fields = {
+export const comparisonFields = {
   公司: (job: JobData) => job.company.name,
+  招聘平台: (job: JobData) => job.platform && platformFormat(job.platform),
+  职位日期: (job: JobData) => job.publishDatetime && dayjs(job.publishDatetime).isValid()
+    ? `${getJobDateKind(job.platform)}：${dayjs(job.publishDatetime).format('YYYY-MM-DD')}`
+    : null,
   月薪: (job: JobData) => formatSalary(job).monthly,
   预估年薪: (job: JobData) => formatSalary(job).annual,
   工作地点: (job: JobData) => job.address || job.location,
   学历: (job: JobData) => job.degree,
+  经验要求: (job: JobData) => formatExperience(job.demandYear),
   技能: (job: JobData) => job.skillTagList?.join('、'),
   福利: (job: JobData) => job.welfareTagList?.join('、'),
 };
@@ -41,7 +51,7 @@ export default function JobComparison({
         pagination={false}
         scroll={{ x: 100 + jobs.length * 220 }}
         rowKey="label"
-        dataSource={Object.entries(fields).map(([label, read]) => ({
+        dataSource={Object.entries(comparisonFields).map(([label, read]) => ({
           label,
           read,
         }))}
