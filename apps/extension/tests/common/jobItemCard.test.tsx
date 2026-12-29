@@ -18,6 +18,7 @@ test('没有标签保存回调的地图职位卡片不展示不可用的编辑�
   expect(html).toContain('前端工程师');
   expect(html).not.toContain('编辑职位标签');
   expect(html).not.toContain('>编辑<');
+  expect(html).not.toContain('定位');
 });
 
 test('提供标签编辑回调时保留编辑入口', () => {
@@ -26,4 +27,12 @@ test('提供标签编辑回调时保留编辑入口', () => {
     getAllTagFunction={async () => []} onJobTagSave={async () => {}}
     onCompanyTagSave={async () => {}} />);
   expect(html).toContain('>编辑<');
+});
+
+test('有坐标的职位仍可定位', () => {
+  const html = renderToStaticMarkup(<JobItemCard
+    data={{ ...job, longitude: 113.93, latitude: 22.54 }}
+    onLocate={() => {}}
+  />);
+  expect(html).toContain('定位');
 });
