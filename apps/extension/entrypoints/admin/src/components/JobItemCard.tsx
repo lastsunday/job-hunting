@@ -1,4 +1,5 @@
 import { formatSalary } from './salary';
+import { formatExperience } from './experience';
 import { Button, Badge, Card, Dropdown, Flex, Modal, Space, Tag, Typography } from 'antd';
 const { Text, Link, Paragraph } = Typography;
 
@@ -98,6 +99,7 @@ const JobItemCard: React.FC<JobItemCardProps> = (props) => {
     welfareTagList,
   } = props.data;
   const { name: companyName, companyTagList, url: companyUrl } = company;
+  const experience = formatExperience(demandYear);
   const { onLocate, validJobId, getAllTagFunction, onJobTagSave, validCompanyName, onCompanyTagSave } = props;
 
   const [isJobTagEditModalOpen, setIsJobTagEditModalOpen] = useState(false);
@@ -235,7 +237,7 @@ const JobItemCard: React.FC<JobItemCardProps> = (props) => {
         <Flex className={styles.requirements} gap="small" wrap>
           {location && <span>{location}</span>}
           {degree && <span>{degree}</span>}
-          {demandYear > 0 && <span>{demandYear} 年以上经验</span>}
+          {experience && <span>{experience}</span>}
         </Flex>
         <Flex className={styles.marginTop} wrap={true} gap={2}>
           {genCompanyTag(companyTagList)}

@@ -10,7 +10,7 @@ test('对比展示来源、发布时间和经验要求', () => {
   } as JobData;
   expect(comparisonFields.招聘平台(job)).toBe('JobsDB');
   expect(comparisonFields.职位日期(job)).toBe('发布：2026-12-15');
-  expect(comparisonFields.经验要求(job)).toBe('3 年以上');
+  expect(comparisonFields.经验要求(job)).toBe('3 年以上经验');
 });
 
 test('缺少发布时间和经验要求时不显示虚构信息', () => {
