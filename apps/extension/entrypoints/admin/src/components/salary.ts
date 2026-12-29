@@ -1,6 +1,7 @@
 import type { JobData } from '../data/JobData';
 
-type Salary = Pick<JobData, 'salaryMin' | 'salaryMax' | 'salaryTotalMonth'>;
+type Salary = Pick<JobData, 'salaryMin' | 'salaryMax' | 'salaryTotalMonth'> &
+  Partial<Pick<JobData, 'platform'>>;
 
 export function formatSalary(job: Salary) {
   const min =
@@ -23,7 +24,7 @@ export function formatSalary(job: Salary) {
   if (!monthly) return { monthly: '未注明', annual: '年薪未知' };
   const annual = range((hasMonths ? months : 12) / 10000);
   return {
-    monthly: `${monthly} 元`,
-    annual: `约 ${annual} 万/年（${hasMonths ? months + ' 薪' : '按 12 薪估算'}）`,
+    monthly: `${monthly} ${currency}`,
+    annual: `约 ${annual} 万${currency}/年（${hasMonths ? months + ' 薪' : '按 12 薪估算'}）`,
   };
 }
