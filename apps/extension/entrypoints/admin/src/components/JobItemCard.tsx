@@ -1,5 +1,6 @@
 import { formatSalary } from './salary';
 import { formatExperience } from './experience';
+import { getJobDateKind, getUnknownJobDateLabel } from './jobDate';
 import { Button, Badge, Card, Dropdown, Flex, Modal, Space, Tag, Typography } from 'antd';
 const { Text, Link, Paragraph } = Typography;
 
@@ -180,9 +181,9 @@ const JobItemCard: React.FC<JobItemCardProps> = (props) => {
               color: 'white',
             }}
           >
-            {publishDatetime
-              ? ` ${convertTimeOffsetToHumanReadable(publishDatetime)}发布`
-              : ` 发布时间未知`}
+            {publishDatetime && dayjs(publishDatetime).isValid()
+              ? `${getJobDateKind(platform)}：${convertTimeOffsetToHumanReadable(publishDatetime)}`
+              : getUnknownJobDateLabel(platform)}
           </Tag>
           {props.analysisConfig ? (
             props.analysisConfig.source == Source.EXTENSION ?
