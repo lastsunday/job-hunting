@@ -11,3 +11,8 @@ test('直辖市忽略市辖区占位，省份仅用于选择城市', () => {
   expect(regionFromSelection(['北京市', '市辖区'])).toBe('北京');
   expect(regionFromSelection(['广东省'])).toBe('');
 });
+
+test('清空级联选择不会崩溃', () => {
+  expect(regionFromSelection(undefined)).toBe('');
+  expect(regionFromSelection([])).toBe('');
+});

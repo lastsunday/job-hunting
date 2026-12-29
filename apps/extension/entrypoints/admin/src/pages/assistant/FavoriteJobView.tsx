@@ -326,7 +326,7 @@ const FavoriteJobView: React.FC = () => {
             showSearch
             style={{ width: 190, maxWidth: '100%' }}
             onChange={(value) => {
-              const selection = value as string[];
+              const selection = Array.isArray(value) ? value as string[] : [];
               setRegionSelection(selection);
               const selectedRegion = regionFromSelection(selection);
               setRegionInput(selectedRegion);

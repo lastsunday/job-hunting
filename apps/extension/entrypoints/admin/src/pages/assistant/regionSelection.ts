@@ -1,4 +1,4 @@
-export function regionFromSelection(names: string[]) {
+export function regionFromSelection(names: string[] = []) {
   if (names.length < 2) return '';
   const province = names[0];
   const city = names[1];
